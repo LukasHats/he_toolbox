@@ -54,10 +54,12 @@ Every nucleus was scored in 71 spots of 0.4–0.8 mm on annotated areas (2026-12
 |---|---|---|---|---|---|---|---|
 | Biopsy A | 7.5 mm² | 33,000 | 71 min | 96% | not annotated | 67% | 88% |
 | Biopsy B | 9.6 mm² | 28,000 | 72 min | 90% (before: 82%) | 85% (before: 66%) | 97% (before: 93%) | not annotated |
+| Biopsy C | 18.3 mm² | 122,000 | 4 h | 80% (IGNITE alone: 72%) | 99% (IGNITE alone: 21%) | not annotated | 70% |
 
 Times with other jobs running. Results: share of the annotated area with the right name; "before" is the version of 2026-12-23. No healthy tissue was called tumour. All files open in QuPath.
 
 - **Necrosis or clot:** on biopsy B most of the "necrosis" was blood clot, with red blood cells visible at high magnification. The new rule moves it to `blood` (necrosis 1.1 → 0.4 mm²). Some fibrin is still called necrosis.
+- **Biopsy C, tumour called healthy:** 8% of the annotated tumour area, nearly all in one of nine outlines (44% of it healthy). A lower cut-off corrects it: 26% at 0.0006, 0% at 0.0002, with healthy epithelium still at 99% on this slide. Over all test slides the lower cut-offs do cost healthy epithelium, so this belongs to the open decision on the cut-off.
 - **Known errors:** single pieces of tumour are called healthy epithelium where many inflammatory or dying cells lie between the tumour cells, and loose cells next to the tissue are often called necrosis.
 
 ### Check against the real panCK stain
@@ -178,7 +180,12 @@ In TSPC the hand-drawn `tumor` and `adjacent_healthy` are **regions of interest*
 
 - **Healthy regions never get a compartment**, their cells are only relabelled.
 - **Cartilage counts as healthy too:** `spatial_annotation.py` relabels cancer cells in `cartilage` by default. In our test spots no tumour nucleus lies in a cartilage region.
-- **Open, to decide with the first results:** whether the regions of interest are still needed, and what replaces `adjacent_healthy`. The predicted classes cannot tell stroma next to the tumour from stroma in a large healthy piece of tissue.
+- **No equivalent for `adjacent_healthy`:** the predicted classes cannot tell stroma next to the tumour from stroma in a large healthy piece of tissue. Without hand-drawn regions such pieces are part of the analysis. Not necessarily wrong, but different from now.
+
+**To use the predicted regions instead of the hand-drawn ones (idea of 2026-12-24, not built):**
+
+- **xgboost: exclude instead of include.** The reference for the marker scaling becomes every cell that is not in `necrosis`, `artifact`, `blood`, `mucus`, `adipose`, `cartilage`, `fibrin` or `appendix`. Cells without a compartment have to stay in, because all cells in healthy regions are among them. `xgboost_apply.py` and `marker_xgb_apply.py` need this, `pheno_qc.py` the same for its selection. Check it on samples with hand-drawn regions: the cell types should hardly change.
+- **Artifacts stay hand-drawn.** They are damage on the mIF, which the H&E does not show. Copy the `artifact` regions of the old file into the predicted one: `artifact` wins over all other compartments, no code change needed (tested with made-up regions). New samples still need somebody to draw them.
 
 ## Plan
 
