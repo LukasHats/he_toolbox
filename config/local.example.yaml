@@ -1,0 +1,33 @@
+# Copy this file to config/local.yaml (git-ignored) and fill in your local paths.
+# Every approach notebook reads config/local.yaml.
+
+# The H&E whole-slide image to work on (.ndpi, .svs, .tiff, ...).
+slide_path: /path/to/slide.ndpi
+
+# Optional: QuPath GeoJSON export with ROI annotations (level-0 pixel coordinates).
+# ROI name = QuPath annotation name (or its class if unnamed). Name them e.g.
+# tumor_core, normal_alveolar, normal_epithelium, bronchus, interface (see approach READMEs).
+# Leave empty to use the whole slide without ROIs.
+rois_geojson:
+
+# With ROIs: true = tile only inside the ROIs (fast);
+# false = tile the whole slide and use the ROIs only for per-ROI tables and evaluation.
+tile_only_rois: true
+
+# Tile scale in µm per pixel (tiles are 224 px): 0.5 = 112 µm tiles (20x), 0.25 = 56 µm tiles (40x).
+tile_mpp: 0.5
+
+# Models for approach 01 (default: keep, conch).
+models: [keep, conch]
+
+# Optional: several slides with ROIs, for scripts that run an approach on all of them
+# (e.g. approaches/02_ignite_segmentation/run_ignite.py). Slides that are not on this computer are skipped. slide_path above is for interactive runs.
+slides:
+  - slide_path: /path/to/slide1.ndpi
+    rois_geojson: /path/to/slide1.geojson
+  - slide_path: /path/to/slide2.ndpi
+    rois_geojson: /path/to/slide2.geojson
+
+# Where results go; relative paths are relative to the repository root.
+# Each approach writes to <output_root>/<approach folder>/<slide name>/<tile scale>/.
+output_root: outputs

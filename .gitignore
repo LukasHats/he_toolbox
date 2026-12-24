@@ -1,0 +1,14 @@
+# Local paths and data (slide paths and sample names stay out of git)
+config/local.yaml
+config/cluster.sh
+logs/
+data/
+outputs/
+*.zarr/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
