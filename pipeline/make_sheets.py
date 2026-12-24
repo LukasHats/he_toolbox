@@ -11,7 +11,7 @@ A pair has the same sample ID (<number>_<R number>_<year>_<block>) in <date>_<ID
 
 Output in --out:
   he.csv        slide,he          every H&E slide        -> slurm/predict_he.sh
-  pairs.csv     sample,comet,he   every safe pair        -> slurm/valis.sh and slurm/geojson_to_mif.sh
+  pairs.csv     sample,comet,he   every safe pair        -> valis_variants.sh (TSPC) and slurm/geojson_to_mif.sh
   problems.csv  what was left out and why: look at this one first
 """
 

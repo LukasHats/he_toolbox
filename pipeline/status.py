@@ -2,7 +2,8 @@
 
     python pipeline/status.py --sheets sheets --predictions predictions --registration <valis results> --on-mif on_mif
 
-Writes status.csv into the sheets folder and prints a short overview with the array indices that have to run again.
+Writes status.csv and pairs_todo.csv (pairs without a registration) into the sheets folder and prints a short overview with the jobs that have
+to run again.
 """
 
 import argparse
@@ -29,6 +30,7 @@ def main():
         rows.append({"slide": slide, "predicted": bool(s), "tissue_mm2": s.get("tissue_mm2"), "nuclei": s.get("nuclei"), "tumour_cut": s.get("tumour_cut"),
                      "minutes": sum(s.get("minutes", {}).values()) or None, **{f"mm2_{k}": s.get("mm2", {}).get(k, 0) if s else None for k in ("carcinoma", "healthy_epithelial", "healthy_alveolar", "necrosis")}})
     table = pd.DataFrame(rows)
+    sheet = pairs[["sample", "comet", "he"]]
     pairs["slide"] = [Path(p).stem for p in pairs["he"]]
     more = []
     for sample in pairs["sample"]:
@@ -43,7 +45,10 @@ def main():
         print(f"{what}: {len(done) - len(missing)} of {len(done)}" + (f", missing: sbatch --array={','.join(missing)} {script}" if missing else ""))
 
     show("predicted", table["predicted"], "pipeline/slurm/predict_he.sh")
-    show("registration finished", pairs["registered"] | pairs["registration_failed"], "pipeline/slurm/valis.sh")
+    todo = sheet[~(pairs["registered"] | pairs["registration_failed"])]  # own sheet: valis_variants.sh takes a sheet, not single rows
+    todo.to_csv(args.sheets / "pairs_todo.csv", index=False)
+    print(f"registration finished: {len(pairs) - len(todo)} of {len(pairs)}" +
+          (f", missing: sbatch --array=0-{len(todo) - 1}%8 valis_variants.sh {(args.sheets / 'pairs_todo.csv').resolve()} --no-export" if len(todo) else ""))
     for row in pairs[pairs["registration_failed"]].itertuples():
         print(f"  not usable: {row.sample}: {row.reason}")
     show("moved to the mIF, of the usable registrations", pairs["moved"][pairs["registered"]], "pipeline/slurm/geojson_to_mif.sh")
